@@ -1,0 +1,315 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-bg-primary: #f5f6fa;
+  --color-bg-secondary: #ffffff;
+  --color-text-primary: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-border-light: #e5e7eb;
+  --color-border-medium: #d1d5db;
+  --color-accent: #3b82f6;
+  --color-danger: #dc2626;
+  --color-success: #16a34a;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html, #root {
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-primary);
+  font-family: 'Inter', sans-serif;
+  color: var(--color-text-primary);
+}
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-bg-primary);
+}
+
+.sidebar {
+  width: 240px;
+  background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 12px;
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 40px;
+  color: #fff;
+}
+
+.section-label {
+  font-size: 12px;
+  color: #9aa9c4;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.menu {
+  list-style: none;
+}
+
+.menu li {
+  display: flex;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: #dbe4f3;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.menu li:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.menu li.active {
+  background: #29292a;
+  color: white;
+}
+
+.main-content {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+}
+
+.products-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-bg-secondary);
+  padding: 20px 25px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-light);
+  margin-bottom: 25px;
+}
+
+.header-text h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 5px;
+}
+
+.header-text p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.header-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.add-product-btn,
+.remove-product-btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.add-product-btn {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.add-product-btn:hover {
+  background: #2563eb;
+}
+
+.remove-product-btn {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.remove-product-btn:hover {
+  background: #ef4444;
+}
+
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.products-table th {
+  text-align: left;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.75rem;
+  border-bottom: 2px solid var(--color-border-light);
+}
+
+.products-table td {
+  text-align: left;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  background: #ffffff;
+}
+
+.products-table tr:hover {
+  background: #f8fafc;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(31, 41, 55, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal {
+  background: var(--color-bg-secondary);
+  padding: 30px 25px;
+  border-radius: var(--radius-md);
+  width: 400px;
+  box-shadow: var(--shadow-hover);
+  animation: slideDown 0.4s ease;
+}
+
+.modal h3 {
+  margin-bottom: 15px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.modal input {
+  margin-top: 5px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-light);
+  outline: none;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.save-btn {
+  background: var(--color-accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.save-btn:hover {
+  background: #2563eb;
+}
+
+.cancel-btn {
+  background: transparent;
+  border: 1px solid var(--color-border-medium);
+  color: var(--color-text-primary);
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+  background: var(--color-bg-primary);
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 15px;
+  box-shadow: var(--shadow-hover);
+  z-index: 1000;
+  animation: fadeInOut 3s ease forwards;
+  color: #fff;
+}
+
+.toast.success {
+  background: var(--color-success);
+}
+
+.toast.error {
+  background: var(--color-danger);
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(20px); }
+  10% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(20px); }
+}
