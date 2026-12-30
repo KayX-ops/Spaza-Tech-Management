@@ -11,3 +11,8 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+.modal { max-height: 90vh; overflow-y: auto; }
+.toast { z-index: 5000; }
+#root, html, body { width: 100%; }
+.container { max-width: 94vw; max-height: 94vh; }

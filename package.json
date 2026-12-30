@@ -1,0 +1,20 @@
+{
+  "name": "spaza-tech-management",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node start.mjs",
+    "start": "node start.mjs",
+    "build": "node build.mjs",
+    "sql": "node start.mjs --sql",
+    "test": "node --test App.test.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4"
+  }
+}

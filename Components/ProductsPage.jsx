@@ -2,11 +2,12 @@ import React, { useState, useEffect } from "react";
 import "./ProductsPage.css";
 import { useNavigate } from "react-router-dom";
 
-const ProductsPage = () => {
-  const [products, setProducts] = useState([]);
+const empty = { code: "", name: "", supplier: "", expiryDate: "", quantity: "", price: "" };
+
+const ProductsPage = ({ products, save, busy, dashboard }) => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
-  const [newProduct, setNewProduct] = useState({ id: "", name: "", category: "" });
+  const [newProduct, setNewProduct] = useState(empty);
   const [removeId, setRemoveId] = useState("");
   const [toast, setToast] = useState({ message: "", type: "" });
 
@@ -30,40 +31,32 @@ const ProductsPage = () => {
     setToast({ message, type });
   };
 
-  const handleAddProduct = () => {
-    if (!newProduct.id || !newProduct.name || !newProduct.category) {
-      showToast("Please fill all fields!", "error");
-      return;
+  const handleAddProduct = async () => {
+    const { code, name, supplier, expiryDate, quantity, price } = newProduct;
+    if (Object.values(newProduct).some(value => !value.trim()) ||
+        !Number.isInteger(+quantity) || +quantity < 0 || !(+price > 0)) {
+      return showToast("Complete all fields with a valid price and whole stock quantity.", "error");
     }
-
-    if (products.some((p) => p.id === newProduct.id)) {
-      showToast("Product ID already exists!", "error");
-      return;
-    }
-
-    setProducts([...products, newProduct]);
-    setNewProduct({ id: "", name: "", category: "" });
-    closeAddModal();
-    showToast("Product added successfully!", "success");
+    try {
+      await save("products", "POST", {
+        code: code.trim(), name: name.trim(), supplier: supplier.trim(),
+        expiryDate, quantity: Number(quantity), price: Number(price)
+      });
+      setNewProduct(empty);
+      closeAddModal();
+      showToast("Product added successfully!", "success");
+    } catch (e) { showToast(e.message, "error"); }
   };
 
-  const handleRemoveProduct = () => {
-    if (!removeId) {
-      showToast("Please enter a product ID!", "error");
-      return;
-    }
-
-    const exists = products.some((p) => p.id === removeId);
-    if (!exists) {
-      showToast("No product found with that ID!", "error");
-      return;
-    }
-
-    const updatedProducts = products.filter((p) => p.id !== removeId);
-    setProducts(updatedProducts);
-    setRemoveId("");
-    closeRemoveModal();
-    showToast("Product removed successfully!", "success");
+  const handleRemoveProduct = async () => {
+    const row = products.find(p => p.code === removeId.trim());
+    if (!row) return showToast("No product found with that code.", "error");
+    try {
+      await save("products/" + row.productID, "DELETE");
+      setRemoveId("");
+      closeRemoveModal();
+      showToast("Product removed successfully!", "success");
+    } catch (e) { showToast(e.message, "error"); }
   };
 
   const handleLogout = () => {
@@ -80,8 +73,8 @@ const ProductsPage = () => {
           <li onClick={() => navigate("/products")} className="active">Products</li>
           <li onClick={() => navigate("/sales")}>Sales</li>
           <div style={{ marginTop: "auto" }}>
-            <li onClick={() => navigate("/profile")}>Profile</li>
-            <li onClick={handleLogout}>Logout</li>
+
+            <li onClick={handleLogout}>Exit</li>
           </div>
         </ul>
       </div>
@@ -90,7 +83,7 @@ const ProductsPage = () => {
         <div className="products-header-card">
           <div className="header-text">
             <h3>Manage Products</h3>
-            <p>Add or remove products dynamically from your inventory table below.</p>
+            <p>{dashboard.demo ? "Local demo · Temporary inventory" : "SQL Server · Saved inventory"}</p>
           </div>
           <div className="header-buttons">
             <button className="add-product-btn" onClick={openAddModal}>
@@ -105,23 +98,23 @@ const ProductsPage = () => {
         <table className="products-table">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Category</th>
-              <th>Name</th>
+              <th>Code</th>
+              <th>Supplier</th>
+              <th>Name</th><th>Stock</th><th>Price</th>
             </tr>
           </thead>
           <tbody>
             {products.length > 0 ? (
               products.map((product, index) => (
                 <tr key={index}>
-                  <td>{product.id}</td>
-                  <td>{product.category}</td>
-                  <td>{product.name}</td>
+                  <td>{product.code}</td>
+                  <td>{product.supplier}</td>
+                  <td>{product.name}</td><td>{product.quantity}</td><td>R {product.price.toFixed(2)}</td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="3" style={{ textAlign: "center", color: "#9ca3af" }}>
+                <td colSpan="5" style={{ textAlign: "center", color: "#9ca3af" }}>
                   No products added yet.
                 </td>
               </tr>
@@ -133,35 +126,19 @@ const ProductsPage = () => {
           <div className="modal-overlay">
             <div className="modal">
               <h3>Add New Product</h3>
-              <label>
-                Product ID:
-                <input
-                  type="text"
-                  placeholder="Enter product ID"
-                  value={newProduct.id}
-                  onChange={(e) => setNewProduct({ ...newProduct, id: e.target.value })}
-                />
-              </label>
-              <label>
-                Category:
-                <input
-                  type="text"
-                  placeholder="Enter category"
-                  value={newProduct.category}
-                  onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
-                />
-              </label>
-              <label>
-                Product Name:
-                <input
-                  type="text"
-                  placeholder="Enter product name"
-                  value={newProduct.name}
-                  onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                />
-              </label>
+              {[
+                ["code", "Product code", "text"], ["name", "Product name", "text"],
+                ["supplier", "Supplier", "text"], ["quantity", "Quantity", "number"],
+                ["price", "Price (R)", "number"], ["expiryDate", "Expiry date", "date"]
+              ].map(([key, label, type]) => (
+                <label key={key}>{label}
+                  <input type={type} value={newProduct[key]} placeholder={label}
+                    step={key === "price" ? "0.01" : undefined}
+                    onChange={e => setNewProduct({ ...newProduct, [key]: e.target.value })} />
+                </label>
+              ))}
               <div className="modal-actions">
-                <button className="save-btn" onClick={handleAddProduct}>
+                <button className="save-btn" disabled={busy} onClick={handleAddProduct}>
                   Save
                 </button>
                 <button className="cancel-btn" onClick={closeAddModal}>
@@ -177,16 +154,16 @@ const ProductsPage = () => {
             <div className="modal">
               <h3>Remove Product</h3>
               <label>
-                Enter Product ID:
+                Enter Product code:
                 <input
                   type="text"
-                  placeholder="Enter product ID"
+                  placeholder="Enter product code"
                   value={removeId}
                   onChange={(e) => setRemoveId(e.target.value)}
                 />
               </label>
               <div className="modal-actions">
-                <button className="save-btn" onClick={handleRemoveProduct}>
+                <button className="save-btn" disabled={busy} onClick={handleRemoveProduct}>
                   Remove
                 </button>
                 <button className="cancel-btn" onClick={closeRemoveModal}>

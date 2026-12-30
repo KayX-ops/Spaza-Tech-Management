@@ -41,11 +41,15 @@ namespace SpazaTech.Controllers
         }
 
         // POST: api/Sales
+        public sealed record SaleRequest(int ProductID, int Quantity);
+
         [HttpPost]
-        [Route("api/sales/record")]  // Multiple routing option
-        public async Task<ActionResult<Sale>> PostSale(Sale sale)
+        [HttpPost("record")]
+
+        public async Task<ActionResult<Sale>> PostSale(SaleRequest request)
         {
-            // Get the product to update quantity and calculate total
+            if (request.Quantity < 1) return BadRequest("Quantity must be positive.");
+            var sale = new Sale { ProductID = request.ProductID, Quantity = request.Quantity };
             var product = await _context.Products.FindAsync(sale.ProductID);
             if (product == null)
             {
@@ -80,7 +84,8 @@ namespace SpazaTech.Controllers
                 .Where(p => p.ExpiryDate <= DateTime.Today.AddDays(3) && p.ExpiryDate >= DateTime.Today)
                 .CountAsync();
 
-            return new { totalProducts, totalSales, expiringSoon };
+            var demo = !_context.Database.IsRelational();
+            return new { totalProducts, totalSales, expiringSoon, demo };
         }
     }
 }

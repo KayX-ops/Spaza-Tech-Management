@@ -78,7 +78,7 @@ namespace SpazaTech.Controllers
 
         // POST: api/Products
         [HttpPost]
-        [Route("api/products/add")]  // Multiple routing option
+        [HttpPost("add")]
         public async Task<ActionResult<Product>> PostProduct(Product product)
         {
             // Check for duplicate product code
@@ -105,6 +105,9 @@ namespace SpazaTech.Controllers
             {
                 return NotFound();
             }
+
+            if (await _context.Sales.AnyAsync(s => s.ProductID == id))
+                return Conflict("This product has recorded sales and cannot be removed.");
 
             _context.Products.Remove(product);
             await _context.SaveChangesAsync();

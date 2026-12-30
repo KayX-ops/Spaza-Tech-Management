@@ -1,53 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 
 
-const Dashboard = () => {
+const Dashboard = ({ products, dashboard }) => {
   const navigate = useNavigate();
+  const availableStock = products.reduce((sum, row) => sum + row.quantity, 0);
+  const outOfStock = products.filter(row => row.quantity === 0).length;
 
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [availableStock, setAvailableStock] = useState(0);
-  const [lowStock, setLowStock] = useState(0);
-  const [outOfStock, setOutOfStock] = useState(0);
-  const [products, setProducts] = useState([
-    { id: "P-001", category: "Beverages", name: "Coca-Cola 500ml" },
-    { id: "P-002", category: "Snacks", name: "Lays Chips" },
-    { id: "P-003", category: "Dairy", name: "Fresh Milk 1L" },
-  ]);
-
-  const [name, setName] = useState("John Doe");
-
-  useEffect(() => {
-    setTimeout(() => {
-      setName("Alex");
-    }, 1000);
-
-    // Number animation
-    const animateValue = (setter, target) => {
-      let start = 0;
-      const duration = 1500;
-      const increment = target / (duration / 30);
-      const interval = setInterval(() => {
-        start += increment;
-        if (start >= target) {
-          setter(target);
-          clearInterval(interval);
-        } else {
-          setter(Math.floor(start));
-        }
-      }, 30);
-    };
-
-    animateValue(setTotalProducts, 4892);
-    animateValue(setAvailableStock, 2137);
-    animateValue(setLowStock, 345);
-    animateValue(setOutOfStock, 120);
-  }, []);
-
-  const getCategoryClass = (category) => {
-    return category.toLowerCase().replace(/\s+/g, "-");
-  };
    const handleLogout = () => {
     navigate("/"); // Redirects to LoginPage
   };
@@ -63,8 +23,8 @@ const Dashboard = () => {
           <li onClick={() => navigate("/sales")}>Sales</li>
 
           <div style={{ marginTop: "auto" }}>
-            <li onClick={() => navigate("/profile")}>Profile</li>
-            <li onClick={handleLogout}>Logout</li>
+
+            <li onClick={handleLogout}>Exit</li>
           </div>
         </ul>
       </div>
@@ -73,8 +33,8 @@ const Dashboard = () => {
       <div className="content">
         <div className="header">
           <div className="header-text">
-            <h1>Hello, {name}!</h1>
-            <p className="welcome-msg">Welcome to your dashboard 👋</p>
+            <h1>Inventory dashboard</h1>
+            <p className="welcome-msg">{dashboard.demo ? "Local demo" : "SQL Server"}</p>
           </div>
     
         </div>
@@ -83,34 +43,26 @@ const Dashboard = () => {
         <div className="card-container">
           <div className="card">
             <h3>Total Products</h3>
-            <p className="value">{totalProducts}</p>
-            <p className="change positive">
-              +6.5% <span>from last week</span>
-            </p>
+            <p className="value">{dashboard.totalProducts}</p>
+
           </div>
 
           <div className="card">
             <h3>Available Stock</h3>
             <p className="value">{availableStock}</p>
-            <p className="change negative">
-              -4.2% <span>from last week</span>
-            </p>
+
           </div>
 
           <div className="card">
-            <h3>Low Stock</h3>
-            <p className="value">{lowStock}</p>
-            <p className="change neutral">
-              0% <span>same as last week</span>
-            </p>
+            <h3>Expiring in 3 days</h3>
+            <p className="value">{dashboard.expiringSoon}</p>
+
           </div>
 
           <div className="card">
             <h3>Out of Stock</h3>
             <p className="value">{outOfStock}</p>
-            <p className="change negative">
-              -2.1% <span>from last week</span>
-            </p>
+
           </div>
         </div>
 
@@ -128,8 +80,8 @@ const Dashboard = () => {
               <table className="dashboard-table">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Category</th>
+                    <th>Code</th>
+                    <th>Stock</th>
                     <th>Name</th>
                   </tr>
                 </thead>
@@ -137,15 +89,9 @@ const Dashboard = () => {
                   {products.length > 0 ? (
                     products.map((product, index) => (
                       <tr key={index}>
-                        <td>{product.id}</td>
+                        <td>{product.code}</td>
                         <td>
-                          <span
-                            className={`category-badge ${getCategoryClass(
-                              product.category
-                            )}`}
-                          >
-                            {product.category}
-                          </span>
+                          {product.quantity}
                         </td>
                         <td>{product.name}</td>
                       </tr>

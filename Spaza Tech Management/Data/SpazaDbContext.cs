@@ -25,6 +25,7 @@ namespace SpazaTech.Data
                 new Product
                 {
                     ProductID = 1,
+                    DateAdded = new DateTime(2025, 10, 15, 15, 18, 18, 698, DateTimeKind.Utc).AddTicks(337),
                     Name = "White Bread",
                     Code = "BRD001",
                     Quantity = 50,
@@ -35,6 +36,7 @@ namespace SpazaTech.Data
                 new Product
                 {
                     ProductID = 2,
+                    DateAdded = new DateTime(2025, 10, 15, 15, 18, 18, 698, DateTimeKind.Utc).AddTicks(9538),
                     Name = "Milk 1L",
                     Code = "MLK002",
                     Quantity = 30,

@@ -8,9 +8,15 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Add Database Context
+// Temporary data is opt-in and restricted to local development.
+var demo = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("SpazaDemo");
 builder.Services.AddDbContext<SpazaDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (demo)
+        options.UseInMemoryDatabase("SpazaDemo");
+    else
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
 
 // --- Step: Add CORS policy for React ---
 builder.Services.AddCors(options =>
@@ -32,7 +38,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (demo)
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<SpazaDbContext>().Database.EnsureCreated();
+}
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 // --- Step: Enable CORS ---
 app.UseCors("AllowReactApp");
@@ -40,4 +53,7 @@ app.UseCors("AllowReactApp");
 app.UseAuthorization();
 app.MapControllers();
 
+app.MapFallbackToFile("/dashboard", "index.html");
+app.MapFallbackToFile("/products", "index.html");
+app.MapFallbackToFile("/sales", "index.html");
 app.Run();

@@ -33,6 +33,7 @@ namespace SpazaTech.Models
         public DateTime DateAdded { get; set; } = DateTime.UtcNow;
 
         // Navigation property for sales
+        [System.Text.Json.Serialization.JsonIgnore]
         public virtual ICollection<Sale> Sales { get; set; } = new List<Sale>();
     }
 }
