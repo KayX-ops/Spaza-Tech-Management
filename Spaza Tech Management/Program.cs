@@ -41,12 +41,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowReactApp", policy =>
-    {
-        policy.WithOrigins("http://localhost:3000", "https://localhost:7149")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});

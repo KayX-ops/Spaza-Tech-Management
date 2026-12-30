@@ -1,75 +1,28 @@
- # SpazaTech Web Application
+# Spaza Tech Management
 
-A simple full-stack application for managing product inventory and sales for a spaza shop.
-Built with ASP.NET Core Web API (backend) and React (frontend).
+A shop inventory and sales prototype built with React, ASP.NET Core and SQL Server. When a sale is recorded, the [sales controller](Spaza%20Tech%20Management/Controllers/SalesController.cs) checks available stock, deducts the quantity sold and calculates the total from the stored price.
 
-Project Setup Instructions
- Prerequisites
+[Dashboard](assets/dashboards.png) · [Sales screen](assets/sales.png) · [React components](Components) · [API controllers](Spaza%20Tech%20Management/Controllers)
 
-.NET 8 SDK
+## Run the API locally
 
-Node.js
- (v16+)
+Use the .NET 8 SDK, the EF Core 9 CLI and a local SQL Server instance. From the repository root, open PowerShell and enter the API directory.
 
-Visual Studio 2022
- for backend
+```powershell
+cd "Spaza Tech Management"
+dotnet restore
+```
 
-VS Code
- for frontend
+Set `ConnectionStrings__DefaultConnection` for a dedicated development database. For example, with SQL Server Express LocalDB installed on Windows, run the following in the same session.
 
-SQL Server / LocalDB for database
-
-# Database Migration Steps
-
-> Open a terminal in the backend folder.
-
-> Run the following commands:
-
-dotnet ef migrations add InitialCreate
+```powershell
+$env:ConnectionStrings__DefaultConnection = 'Server=(localdb)\MSSQLLocalDB;Database=SpazaTechDemo;Trusted_Connection=True;TrustServerCertificate=True'
 dotnet ef database update
+dotnet run --launch-profile https
+```
 
+The project includes [existing migrations](Spaza%20Tech%20Management/Migrations). Open [Swagger UI](https://localhost:7149/swagger) in Development to inspect the routes. Start with `GET /api/products` and `GET /api/sales`.
 
-> A new SQL database will be created with the required tables.
+## React interface
 
-# ■ Frontend Setup (React)
-1. Open frontend folder (/spazatech-frontend) in VS Code.
-2. Install dependencies: npm install
-3. Start development server: npm run dev
-4. Access app at http://localhost:5173
-
-# API Endpoints Description
-Method - GET
-Endpoint - /api/products 
-Description - Get all products
-
-Method - GET
-Endpoint - /api/products/{id}
-Description - Get product by ID
-
-Method -  POST 
-Endpoint -  /api/products 
-Description - Add new product
-
-Method - PUT 
-Endpoint -  /api/products/{id} 
-Description - Update product details
-
-Method - DELETE 
-Endpoint - /api/products/{id} 
-Description - Delete a product
-
-Method - GET 
-Endpoint -  /api/sales 
-Description - Get all sales records
-
-Method - POST 
-Endpoint -  /api/sales 
-Description - Record a new sale
-
-# Testing
-- Use Swagger UI at https://localhost:5001/swagger to test endpoints.
-- You can also use Postman for API testing.
-
-# Notes
-- Enable CORS in backend to allow frontend to connect.
-- Keep both backend and frontend running on separate ports during development
+The repository contains [App.js](App.js), [index.js](index.js), styles and components at the root. The frontend package manifest and HTML entry page are missing, so the React interface cannot be started directly from this checkout. The API allows the development origin `http://localhost:3000`.
